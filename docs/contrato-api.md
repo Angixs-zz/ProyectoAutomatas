@@ -30,7 +30,7 @@ Este documento describe el contrato **real** de la API. Los ejemplos fueron obte
 | Método | Ruta | Función |
 | --- | --- | --- |
 | `GET` | `/api/salud` | Estado del servidor y almacenamiento activo. |
-| `GET` | `/api/tablero` | Tareas con su responsable e historial reciente. |
+| `GET` | `/api/tablero` | Tareas con su responsable, integrantes del equipo e historial reciente. |
 | `POST` | `/api/validar` | Analiza, valida y optimiza el programa **sin escribir datos**. |
 | `POST` | `/api/ejecutar` | Analiza, valida, optimiza y ejecuta el programa. |
 
@@ -66,7 +66,7 @@ curl http://localhost:8080/api/salud
 
 ## 3. `GET /api/tablero`
 
-Devuelve todas las tareas y el historial de operaciones. Es la fuente de datos de la vista de tablero e historial.
+Devuelve todas las tareas, los integrantes y el historial reciente. El tablero y el calendario comparten esta respuesta. `integrantes` incluye a todos los usuarios como `{id, nombre}`, incluso cuando no hay tareas; `responsableId` relaciona cada asignación con ese catálogo.
 
 ### Solicitud
 
@@ -97,6 +97,10 @@ Ejemplo real recortado a las primeras tareas e historial:
       "fecha": null,
       "responsable": "Angel"
     }
+  ],
+  "integrantes": [
+    { "id": "user_1", "nombre": "Yareli" },
+    { "id": "user_3", "nombre": "Angel" }
   ],
   "historial": [
     {

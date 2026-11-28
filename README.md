@@ -4,7 +4,24 @@ Aplicación integrada del proyecto de Lenguajes y Autómatas II. AutoTask corres
 
 El punto de partida es [TareasHogar en el commit `dfbc59b`](https://github.com/Angixs-zz/TareasHogar/commit/dfbc59bc014048cb72dc76ad32f896cdd86feabe), una aplicación web hecha con HTML, CSS y JavaScript.
 
-## Calendario heredado
+## Calendario, consola y tablero del equipo
+
+Abre `/#calendario`. **Organiza los turnos** prepara instrucciones con la fecha y el integrante elegidos; **Validar** las revisa y **Ejecutar** guarda las tareas. También puedes escribirlas directamente:
+
+```text
+CREAR TAREA "Lavar el baño" FECHA "2026-11-28"
+ASIGNAR TAREA "Lavar el baño" A "Yareli"
+```
+
+El calendario y el tablero usan la misma respuesta de `/api/tablero`, incluidos los integrantes sin tareas. El calendario permite elegir mes y responsable; las tareas sin fecha se muestran aparte. Un cambio de responsable o estado se refleja en ambas vistas al ejecutar o pulsar **Actualizar**. Una serie semanal genera tareas individuales fechadas; no es una regla que siga creando tareas en segundo plano.
+
+La interfaz se adapta a teléfono, tablet y escritorio: paneles y columnas se apilan en pantallas pequeñas, los controles táctiles tienen al menos 44 px de alto y los campos usan texto de 16 px para evitar el zoom automático al enfocarlos en móviles. El calendario original y sus diálogos también se adaptan; las tablas anchas del reparto tienen desplazamiento propio.
+
+Para comprobarlo con Chrome/Chromium instalado, ejecuta `npm run test:responsive` (opcional: `CHROME_BIN=/ruta/al/navegador`). La prueba usa una API en memoria con tareas e historial de ejemplo; revisa nueve tamaños, ambos temas, paginación, consola, reparto, perfil y formularios, sin modificar PostgreSQL.
+
+### Calendario original (opcional)
+
+`/calendario-local.html` conserva las rotaciones y ajustes locales de TareasHogar para quienes ya los usaban. No se importan automáticamente a la agenda del equipo.
 
 - Calendario de tareas con turnos de fin de semana, filtros por persona y consulta del reparto.
 - Rotaciones independientes por tarea. Si una persona ya tiene una tarea asignada ese fin de semana, su siguiente turno se aplaza y se conserva. Las tareas se procesan por prioridad.
@@ -33,7 +50,7 @@ El flujo completo de AutoTask descrito en [arquitectura-semana-1.md](arquitectur
 - **Lenguaje y compilador:** lexer (`src/lenguaje.js`), parser/AST (`src/lenguaje/parser.js`), tabla de símbolos (`src/semantica/tabla-simbolos.js`), validación semántica (`src/semantica/validador.js`), generador de IR (`src/ir/generador-ir.js`), optimizador de IR (`src/ir/optimizador.js`) y ejecutor transaccional (`src/ejecutor/ejecutor.js`).
 - **API y servicios:** servidor Node.js (`src/api/servidor.js`, iniciado con `npm start`) con `/api/validar`, `/api/ejecutar`, `/api/tablero` y `/api/salud`, repositorio PostgreSQL (`src/persistencia/repositorio-postgres.js`, `src/persistencia/migraciones.js`, `db/init/`) con respaldo en memoria para pruebas locales, y cliente SMTP para Mailpit (`src/ejecutor/correo-smtp.js`).
 - **Contrato HTTP:** solicitudes, respuestas, códigos de error, diagnósticos por etapa y comportamiento de `partial: true` en [docs/contrato-api.md](docs/contrato-api.md).
-- **Interfaz:** consola de instrucciones (`consola.js`), tablero por estado e historial (`tablero.js`) y calendario de rotaciones (`app.js`, `schedule.js`).
+- **Interfaz:** consola de instrucciones (`consola.js`), tablero e historial (`tablero.js`) y agenda del equipo (`agenda.js`, `agenda-modelo.js`).
 
 ### Documentación de entrega
 

@@ -22,7 +22,6 @@
 .console-results:empty,.console-diagnostics:empty{display:none}
 
 @media(max-width:900px){.console-panel{grid-template-columns:1fr}}
-@media(max-width:640px){.console-section{padding-top:31px}.console-panel{padding:16px}.section-heading .small-note{display:none}}
 
 .console-examples{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:10px;color:var(--muted)}
 .console-example-list{display:flex;flex-wrap:wrap;gap:6px}
@@ -47,3 +46,16 @@
 .console-location{font-size:10px;color:var(--muted)}
 .console-goto{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .console-message{margin:0;font-size:12px;overflow-wrap:anywhere}
+
+@media(max-width:640px){
+  .console-section{padding-top:31px}
+  .console-panel{padding:16px;gap:18px}
+  .section-heading .small-note{display:none}
+  #console-input{min-height:160px;font-size:16px;padding:12px}
+  .console-examples{gap:10px}
+  .console-example{min-height:44px;padding:7px 12px;font-size:12px}
+  .console-fail{min-height:44px;padding:6px 0;font-size:12px}
+  .console-actions .share-button{flex:1 1 8rem}
+  .console-actions .console-secondary{flex:1 1 6rem}
+  .console-output{padding:14px;overflow-wrap:anywhere}
+}

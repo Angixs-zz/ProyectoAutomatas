@@ -1,0 +1,31 @@
+.agenda-layout { display:grid; grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr); gap:1rem; margin-top:1.5rem; }
+.agenda-panel { background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:1.25rem; min-width:0; }
+.agenda-panel h2 { font-size:1.25rem; margin:0 0 1rem; }
+.agenda-panel fieldset { display:grid; gap:.75rem; border:0; padding:0; margin:0; min-width:0; }
+.agenda-panel label { display:grid; gap:.25rem; font-size:.85rem; min-width:0; max-width:100%; }
+.agenda-panel select, .agenda-panel input { min-width:0; width:100%; background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:7px; padding:.5rem; font:inherit; }
+.agenda-controls { display:flex; flex-wrap:wrap; align-items:end; gap:.75rem; }
+.agenda-panel p, .agenda-list span { color:var(--muted); font-size:.85rem; }
+.agenda-list { padding:0; list-style:none; }
+.agenda-list li { display:grid; gap:.25rem; padding:.7rem; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+.agenda-list + .paginacion { margin:.35rem 0 1rem; }
+.paginacion { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; padding:.45rem .1rem 0; font-size:.78rem; color:var(--muted); }
+.paginacion[hidden] { display:none; }
+.paginacion button { border:1px solid var(--line); border-radius:6px; background:var(--paper); color:var(--ink); padding:.3rem .65rem; font:inherit; }
+.paginacion button[aria-disabled="true"] { opacity:.4; cursor:not-allowed; }
+.paginacion span { white-space:nowrap; }
+@media (max-width:740px) { .agenda-layout { grid-template-columns:1fr; } .site-header { flex-wrap:wrap; } }
+@media (max-width:640px) {
+  .agenda-panel { padding:1rem; }
+  .agenda-panel h2 { font-size:1.15rem; }
+  .agenda-controls { gap:.6rem; }
+  .agenda-list li { padding:.75rem .5rem; }
+  .agenda-list + .paginacion { margin-bottom:.85rem; }
+  .paginacion { font-size:.85rem; gap:.6rem; }
+  .paginacion button { min-height:44px; padding:.55rem .9rem; }
+}
+@media (max-width:480px) {
+  .agenda-controls { align-items:stretch; }
+  .agenda-controls label { flex:1 1 100%; }
+  .agenda-controls .board-refresh { width:100%; }
+}

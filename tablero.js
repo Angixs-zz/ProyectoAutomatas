@@ -3,6 +3,8 @@
 // tablero-ejemplos.js aporta las utilidades de agrupación/filtrado y los datos simulados
 // de las casillas "Simular que la API no responde" y "Simular que no hay datos".
 import { ESTADOS_TABLERO, agruparPorEstado, filtrarHistorial, cargarTablero } from './tablero-ejemplos.js';
+import { actualizarAgenda } from './agenda.js';
+import { paginar, crearPaginacion } from './paginacion.js';
 
 const seccion = document.querySelector('#tablero');
 const estado = document.querySelector('#board-status');
@@ -29,6 +31,10 @@ let historial = [];
 let filtro = 'todo';
 let enCurso = false;
 let recargarAlTerminar = false; // si algo cambia mientras carga, se vuelve a cargar al terminar
+const TAMANO_PAGINA_TABLERO = 10;
+const TAMANO_PAGINA_HISTORIAL = 8;
+const paginas = { PENDIENTE: 1, EN_PROGRESO: 1, COMPLETADA: 1, CANCELADA: 1, historial: 1 };
+let tareasActuales = [];
 
 function crear(etiqueta, clase, texto = '') {
   const elemento = document.createElement(etiqueta);
@@ -62,6 +68,7 @@ function crearTarjeta(tarea) {
 }
 
 function pintarTablero(tareas) {
+  tareasActuales = tareas;
   const grupos = agruparPorEstado(tareas);
   columnas.replaceChildren(...ESTADOS_TABLERO.map((clave) => {
     const columna = crear('section', 'board-column');
@@ -69,21 +76,51 @@ function pintarTablero(tareas) {
     const encabezado = crear('h3', 'board-column-title', NOMBRE_ESTADO[clave]);
     encabezado.append(crear('span', 'board-count', String(grupos[clave].length)));
     const lista = crear('ul', 'board-list');
+    lista.id = `board-list-${clave}`;
+    const pagina = paginar(grupos[clave], paginas[clave], TAMANO_PAGINA_TABLERO);
+    paginas[clave] = pagina.pagina;
     if (grupos[clave].length === 0) lista.append(crear('li', 'board-empty', 'Sin tareas'));
-    else lista.append(...grupos[clave].map(crearTarjeta));
+    else lista.append(...pagina.elementos.map(crearTarjeta));
     columna.append(encabezado, lista);
+    const nav = crearPaginacion({
+      etiqueta: NOMBRE_ESTADO[clave], pagina: pagina.pagina, paginas: pagina.paginas,
+      id: `board-pagina-${clave}`,
+      onCambio: (nueva) => {
+        paginas[clave] = nueva;
+        pintarTablero(tareasActuales);
+        document.getElementById(`board-list-${clave}`)?.scrollIntoView({ block: 'nearest' });
+        document.getElementById(`board-pagina-${clave}`)?.querySelector('button:not([aria-disabled="true"])')?.focus();
+      },
+    });
+    nav.dataset.estado = clave;
+    columna.append(nav);
     return columna;
   }));
 }
 
 function pintarHistorial() {
   const visibles = filtrarHistorial(historial, filtro);
+  const pagina = paginar(visibles, paginas.historial, TAMANO_PAGINA_HISTORIAL);
+  paginas.historial = pagina.pagina;
+  document.getElementById('history-pagination')?.remove();
+  const nav = crearPaginacion({
+    etiqueta: 'historial', pagina: pagina.pagina, paginas: pagina.paginas, id: 'history-page',
+    onCambio: (nueva) => {
+      paginas.historial = nueva;
+      pintarHistorial();
+      document.getElementById('history-list')?.scrollIntoView({ block: 'nearest' });
+      document.getElementById('history-page')?.querySelector('button:not([aria-disabled="true"])')?.focus();
+    },
+  });
+  nav.id = 'history-pagination';
   if (visibles.length === 0) {
     const mensaje = historial.length === 0 ? 'Todavía no hay operaciones en el historial.' : 'No hay movimientos de este tipo.';
     listaHistorial.replaceChildren(crear('li', 'history-empty', mensaje));
+    nav.hidden = true;
+    listaHistorial.after(nav);
     return;
   }
-  listaHistorial.replaceChildren(...visibles.map((h) => {
+  listaHistorial.replaceChildren(...pagina.elementos.map((h) => {
     const item = crear('li', 'history-item');
     item.dataset.tipo = h.tipo;
     const fecha = crear('time', 'history-time', formatearFecha(h.fecha, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
@@ -101,6 +138,7 @@ function pintarHistorial() {
     if (h.detalle) item.append(crear('p', 'history-detail', h.detalle));
     return item;
   }));
+  listaHistorial.after(nav);
 }
 
 function mostrarErrorDeCarga(error, prefijo) {
@@ -137,6 +175,8 @@ async function cargar() {
       datos = await peticion.json();
     }
     historial = datos.historial;
+    paginas.historial = 1;
+    actualizarAgenda(simulado ? null : datos, 'Simulación del tablero activa. Desmárcala para ver los turnos reales.');
     pintarTablero(datos.tareas);
     pintarHistorial();
     if (datos.tareas.length === 0) {
@@ -146,6 +186,7 @@ async function cargar() {
       mostrarEstado('listo', `${prefijo}${datos.tareas.length} ${datos.tareas.length === 1 ? 'tarea' : 'tareas'} · actualizado a las ${hora}`);
     }
   } catch (error) {
+    actualizarAgenda(null, 'No se pudo cargar el calendario. Pulsa Actualizar para reintentar.');
     mostrarErrorDeCarga(error, prefijo);
   } finally {
     enCurso = false;
@@ -159,6 +200,7 @@ async function cargar() {
 }
 
 botonActualizar.addEventListener('click', cargar);
+document.querySelector('#agenda-actualizar').addEventListener('click', cargar);
 casillaFallo.addEventListener('change', cargar);
 casillaVacio.addEventListener('change', cargar);
 window.addEventListener('autotask:programa-ejecutado', cargar);
@@ -166,6 +208,7 @@ window.addEventListener('autotask:programa-ejecutado', cargar);
 for (const boton of botonesFiltro) {
   boton.addEventListener('click', () => {
     filtro = boton.dataset.filtro;
+    paginas.historial = 1;
     for (const otro of botonesFiltro) otro.setAttribute('aria-pressed', String(otro === boton));
     pintarHistorial();
   });

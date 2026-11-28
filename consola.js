@@ -169,6 +169,14 @@ async function enviar(modo) {
 botonEjecutar.addEventListener('click', () => enviar('ejecucion'));
 botonValidar.addEventListener('click', () => enviar('validacion'));
 
+window.addEventListener('autotask:preparar-programa', ({ detail }) => {
+  entrada.value = detail;
+  limpiarSalida();
+  mostrarEstado('vacio', 'Turnos preparados. Valida el programa o pulsa Ejecutar para guardarlos.');
+  location.hash = 'consola';
+  entrada.focus();
+});
+
 
 entrada.addEventListener('keydown', (evento) => {
   if (evento.key === 'Enter' && (evento.ctrlKey || evento.metaKey)) {

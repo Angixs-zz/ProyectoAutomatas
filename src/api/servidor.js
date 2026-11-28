@@ -139,6 +139,7 @@ export function crearAplicacion({
         ]);
         return enviarJSON(res, 200, {
           tareas: unirResponsables(tareas, usuarios),
+          integrantes: usuarios.map(({ id, nombre }) => ({ id, nombre })),
           historial: historialActual,
         });
       }

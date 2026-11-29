@@ -104,15 +104,14 @@ function pintarHistorial() {
   paginas.historial = pagina.pagina;
   document.getElementById('history-pagination')?.remove();
   const nav = crearPaginacion({
-    etiqueta: 'historial', pagina: pagina.pagina, paginas: pagina.paginas, id: 'history-page',
+    etiqueta: 'historial', pagina: pagina.pagina, paginas: pagina.paginas, id: 'history-pagination',
     onCambio: (nueva) => {
       paginas.historial = nueva;
       pintarHistorial();
       document.getElementById('history-list')?.scrollIntoView({ block: 'nearest' });
-      document.getElementById('history-page')?.querySelector('button:not([aria-disabled="true"])')?.focus();
+      document.getElementById('history-pagination')?.querySelector('button:not([aria-disabled="true"])')?.focus();
     },
   });
-  nav.id = 'history-pagination';
   if (visibles.length === 0) {
     const mensaje = historial.length === 0 ? 'Todavía no hay operaciones en el historial.' : 'No hay movimientos de este tipo.';
     listaHistorial.replaceChildren(crear('li', 'history-empty', mensaje));
@@ -148,7 +147,10 @@ function mostrarErrorDeCarga(error, prefijo) {
   reintentar.addEventListener('click', cargar);
   estado.append(reintentar);
   columnas.replaceChildren();
+  historial = [];
+  for (const boton of botonesFiltro) boton.disabled = true;
   listaHistorial.replaceChildren();
+  document.getElementById('history-pagination')?.remove();
 }
 
 async function cargar() {
@@ -175,6 +177,7 @@ async function cargar() {
       datos = await peticion.json();
     }
     historial = datos.historial;
+    for (const boton of botonesFiltro) boton.disabled = false;
     paginas.historial = 1;
     actualizarAgenda(simulado ? null : datos, 'Simulación del tablero activa. Desmárcala para ver los turnos reales.');
     pintarTablero(datos.tareas);

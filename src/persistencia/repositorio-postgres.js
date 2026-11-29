@@ -182,10 +182,10 @@ function crearAcceso(queryable) {
       return actualizada;
     },
 
-    async consultarTarea({ tareaId }) {
+    async consultarTarea({ tareaId, paraActualizar = false }) {
       const { rows } = await queryable.query(
         `SELECT id, titulo, estado, responsable_id, fecha
-           FROM tareas WHERE id = $1`,
+           FROM tareas WHERE id = $1${paraActualizar ? ' FOR UPDATE' : ''}`,
         [tareaId],
       );
       return tareaDesdeFila(rows[0]);

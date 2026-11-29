@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoTask · Manual de usuario</title>
+  <style>
+    * { box-sizing:border-box }
+    html { color:#182d29; background:#e9eee9; font:16px/1.45 system-ui,sans-serif }
+    body { margin:0 }
+    main { max-width:920px; margin:0 auto }
+    section { background:#fff; padding:36px 46px; margin:20px 0; border-top:5px solid #176654 }
+    h1,h2,h3,p,figure,dl,ul,ol { margin:0 0 .7em }
+    h1,h2,h3 { line-height:1.17; text-wrap:balance }
+    h1 { font-size:3.2rem; letter-spacing:-.05em }
+    h2 { font-size:2.1rem; letter-spacing:-.032em }
+    h3 { font-size:1.16rem; margin-top:1.15em }
+    a { color:#126050; text-underline-offset:.16em }
+    .kicker { color:#186151; font-size:.8rem; font-weight:750; letter-spacing:.12em; text-transform:uppercase }
+    .lead { font-size:1.22rem; max-width:64ch }
+    .two { display:grid; grid-template-columns:1fr 1fr; align-items:start; gap:23px }
+    .steps { padding-left:1.6em }
+    li { padding-left:.15em; margin-bottom:.42em }
+    li::marker { font-weight:bold; color:#146250 }
+    .note { background:#eaf5ee; padding:12px 16px; border-left:4px solid #258069; margin:.9em 0 }
+    .warn { background:#fff5e5; border-color:#ac6710 }
+    figure { margin-top:.6em }
+    figure img { display:block; width:100%; height:auto; border:1px solid #bac9c2; border-radius:5px }
+    figcaption { font-size:.86rem; color:#42564e; margin-top:.35em }
+    .flow { display:flex; align-items:stretch; gap:6px; margin:1em 0 }
+    .flow b { flex:1; border-radius:6px; padding:9px 8px; color:#154b3f; background:#edf4f0 }
+    .flow small { display:block; font-weight:400 }
+    .flow i { align-self:center; color:#216653; font-style:normal }
+    dt { font-weight:700 }
+    dd { margin:0 0 .6em }
+    pre,code { font-family:"DejaVu Sans Mono",monospace }
+    pre { padding:10px 12px; background:#f1f5f2; border-left:3px solid #4a887a;
+      white-space:pre-wrap; overflow-wrap:anywhere; font-size:.88em; line-height:1.55; margin:.5em 0 .9em }
+    :not(pre)>code { color:#174a40; font-size:.91em }
+    table { width:100%; border-collapse:collapse; margin:.6em 0 1em; font-size:.96em }
+    th,td { padding:.55em .65em; text-align:left; vertical-align:top; border-bottom:1px solid #cfdad4 }
+    thead { background:#edf4f0 }
+    tbody th { width:23% }
+    nav ol { columns:2; padding-left:1.6em }
+    nav li { break-inside:avoid }
+    svg { width:100%; display:block; max-height:140px; margin:.8em 0 }
+    .actions { display:block; margin-bottom:.9em }
+    .syntax td code { display:block; overflow-wrap:anywhere }
+    .syntax small { display:block; margin-top:.18em }
+    @media screen and (max-width:680px) {
+      section { padding:22px 16px; margin:8px 0 }
+      .two { grid-template-columns:1fr; gap:3px }
+      h1 { font-size:2.5rem } h2 { font-size:1.8rem }
+      .flow { flex-wrap:wrap } .flow b { flex-basis:38% }
+      nav ol { columns:1 } th,td { padding:.45em .3em }
+    }
+    @page { size:A4; margin:15mm 15mm 17mm;
+      @bottom-left { content:"AutoTask   /   Manual de usuario"; font:9pt sans-serif; color:#496356 }
+      @bottom-right { content:counter(page) "  /  " counter(pages); font:9pt sans-serif; color:#496356 }
+    }
+    @media print {
+      html { background:#fff; font:10.6pt/1.42 system-ui,sans-serif; print-color-adjust:exact }
+      main { max-width:none } section { padding:5mm 0 0; margin:0; break-before:page }
+      section:first-child { break-before:auto } .actions { display:none }
+      .two { gap:5mm } figure, pre, tr, .note { break-inside:avoid }
+    }
+  </style>
+</head>
+<body><main>
+  <section id="inicio">
+    <p class="kicker">Lenguajes y Autómatas II · Guía de uso</p>
+    <h1>AutoTask</h1>
+    <p class="lead">¿A quién le toca regar las plantas? Aprende a programar un turno, asignarlo a una persona y comprobar que quedó guardado.</p>
+    <p class="actions"><a href="AutoTask-manual.pdf" download>Descargar este manual en PDF</a></p>
+    <figure><img src="capturas/inicio.png" alt="Cabecera de AutoTask con los enlaces Calendario, Consola, Tablero e Historial."><figcaption>Al abrir la página verás «¿A quién le toca?». Los cuatro enlaces de arriba llevan a secciones de la misma página. El botón ◐ cambia el tema.</figcaption></figure>
+    <p>En la instalación de esta guía, abre <a href="http://localhost:44563/">http://localhost:44563/</a> en el equipo que ejecuta AutoTask. Si te dieron otra dirección, usa esa. Para practicar sin guardar nada, puedes llegar hasta <strong>Validar</strong>.</p>
+    <h3>El recorrido en cuatro pasos</h3>
+    <div class="flow" aria-label="Flujo de un turno">
+      <b>1. Preparar<small>El formulario escribe el borrador.</small></b><i>→</i>
+      <b>2. Validar<small>Se revisa lo escrito.</small></b><i>→</i>
+      <b>3. Ejecutar<small>Se aplican las instrucciones.</small></b><i>→</i>
+      <b>4. Comprobar<small>Busca la tarea y su historial.</small></b>
+    </div>
+    <p><strong>¿Por qué hay una consola?</strong> AutoTask entiende un lenguaje pequeño y preciso. El formulario escribe en ese lenguaje por ti; también puedes escribir directamente. Por ejemplo, <code>LISTAR TAREAS</code> pide la lista de tareas del equipo.</p>
+    <h3>Encuentra lo que necesitas</h3>
+    <nav aria-label="Índice"><ol start="2">
+      <li><a href="#turnos">Preparar el primer turno</a></li><li><a href="#consola">Validar, ejecutar y leer el resultado</a></li>
+      <li><a href="#tablero">Encontrar la tarea y cambiar su estado</a></li><li><a href="#avisos">Historial, avisos y correo</a></li>
+      <li><a href="#comandos">Los ocho comandos y su formato</a></li><li><a href="#ayuda">Entender un error y recuperarse</a></li>
+      <li><a href="#practica">Turnos semanales y ejercicio completo</a></li>
+    </ol></nav>
+  </section>
+  <section id="turnos">
+    <p class="kicker">02 · Calendario → Organiza los turnos</p>
+    <h2>Prepara el primer turno</h2>
+    <p>Ejemplo: Yareli regará las plantas el <strong>30 de noviembre de 2026</strong>. Entra en <strong>Calendario</strong> y busca el formulario <strong>Organiza los turnos</strong>. En un teléfono puede aparecer debajo de la lista del mes.</p>
+    <div class="two">
+      <figure><img src="capturas/preparar.png" alt="Organiza los turnos con Regar las plantas, fecha 30/11/2026, Yareli y un turno."><figcaption>Así queda el formulario antes de preparar el borrador.</figcaption></figure>
+      <ol class="steps">
+        <li><strong>Tarea del hogar:</strong> escribe <em>Regar las plantas</em>. Elige un título nuevo. Si ya existe, usa, por ejemplo, <em>Regar las plantas del patio</em> en todos los pasos.</li>
+        <li><strong>Primer turno:</strong> elige el 30 de noviembre. El selector puede mostrar día/mes/año; la consola lo convertirá a <code>2026-11-30</code>.</li>
+        <li><strong>Asignación:</strong> selecciona <em>Yareli</em>. También puedes dejar <em>Sin asignar</em> o elegir <em>Rotar entre integrantes</em>.</li>
+        <li><strong>Número de turnos semanales:</strong> deja <strong>1</strong>.</li>
+        <li>Pulsa <strong>Preparar en la consola</strong>. La página te lleva al editor. Todavía no existe una tarea nueva en el tablero.</li>
+      </ol>
+    </div>
+    <h3>¿Y si la tarea se repite?</h3>
+    <p>Elige entre <strong>1 y 12</strong> turnos. Con <strong>3</strong> desde el 30 de noviembre se preparan tres tareas: 30 de noviembre, 7 y 14 de diciembre. Cada una lleva la fecha en el título, por ejemplo, <strong>Regar las plantas · 2026-12-07</strong>. La serie termina allí.</p>
+    <p>Con rotación, AutoTask reparte esos turnos entre los integrantes y evita asignar a quien ya tiene una tarea no cancelada ese día. Si todo el equipo está ocupado, cambia la fecha o elige una asignación manual.</p>
+    <div class="note"><strong>Antes de pulsar Preparar:</strong> guarda aparte cualquier texto de la consola que quieras conservar. Preparar sustituye el contenido del editor por las instrucciones del formulario.</div>
+  </section>
+  <section id="consola">
+    <p class="kicker">03 · Consola de instrucciones</p>
+    <h2>Primero valida; después ejecuta</h2>
+    <p>En <strong>Escribe una instrucción por línea</strong> verás estas dos líneas. La primera crea la tarea; la segunda la asigna. Si cambiaste el título en el formulario, aparecerá el que elegiste.</p>
+    <pre>CREAR TAREA "Regar las plantas" FECHA "2026-11-30"
+ASIGNAR TAREA "Regar las plantas" A "Yareli"</pre>
+    <figure><img src="capturas/validar.png" alt="Consola con el programa preparado a la izquierda y la confirmación de que el programa es válido a la derecha."><figcaption>Pulsa <strong>Validar</strong> y lee <strong>RESULTADO</strong>. «El programa es válido» confirma que pasó la revisión, no que se guardó.</figcaption></figure>
+    <div class="two">
+      <div><h3>Guarda el turno</h3><p>Pulsa <strong>Ejecutar</strong> una sola vez. Debes ver «Programa ejecutado: 2 instrucciones» y un resultado por línea. La tarea empieza en <strong>PENDIENTE</strong> con Yareli como responsable.</p>
+        <p><strong>Atajos en el editor:</strong> Ctrl + Mayús + Enter valida; Ctrl + Enter ejecuta. En Mac puedes usar ⌘ en lugar de Ctrl.</p></div>
+      <figure><img src="capturas/ejecutar.png" alt="Resultado de Ejecutar: tarea creada en PENDIENTE y asignada a Yareli."><figcaption>El identificador que aparece al crear puede variar.</figcaption></figure>
+    </div>
+    <p>Los botones de <strong>Ejemplos</strong> también cargan texto en el editor. Sirven para ensayar y solo actúan cuando pulsas Validar o Ejecutar. Para cambiar algo después de guardar, <strong>sustituye</strong> el programa anterior: no vuelvas a ejecutar <code>CREAR</code> para actualizar una tarea.</p>
+  </section>
+  <section id="tablero">
+    <p class="kicker">04 · Calendario del equipo / Tablero de tareas</p>
+    <h2>Encuentra tu tarea y marca su avance</h2>
+    <div class="two">
+      <figure><img src="capturas/agenda.png" alt="Calendario de noviembre filtrado por Yareli: Regar las plantas el día 30, en PENDIENTE."><figcaption>El turno ya guardado, antes de empezar el trabajo.</figcaption></figure>
+      <div><p>En <strong>Calendario del equipo</strong>, elige <strong>Mes</strong> y <strong>Responsable</strong>. Para el ejemplo: noviembre de 2026 y Yareli. Las tareas sin día aparecen en <strong>Sin fecha</strong>.</p>
+        <p>Para indicar que ya empezaste, vuelve a <strong>Consola</strong>, borra el texto anterior y ejecuta únicamente:</p>
+        <pre>CAMBIAR ESTADO TAREA "Regar las plantas" A EN_PROGRESO</pre></div>
+    </div>
+    <figure><img src="capturas/tablero.png" alt="Tablero con cuatro columnas; Regar las plantas aparece en En progreso con Yareli y su fecha."><figcaption>Abre <strong>Tablero</strong>: la tarjeta habrá pasado de <strong>Pendiente</strong> a <strong>En progreso</strong>. El tablero se consulta; el estado se cambia desde la consola.</figcaption></figure>
+    <h3>¿A qué estado puedo pasar?</h3>
+    <svg viewBox="0 0 676 152" role="img" aria-label="Pendiente y En progreso se pueden alternar. Desde cualquiera se puede terminar en Completada o Cancelada.">
+      <defs><marker id="flecha" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0 0 7 3.5 0 7Z" fill="#27705c"/></marker></defs>
+      <rect x="8" y="3" width="224" height="145" rx="12" fill="none" stroke="#8eb69e" stroke-dasharray="5 4"/>
+      <g fill="#edf5ef" stroke="#8eb69e"><rect x="30" y="12" width="180" height="40" rx="8"/><rect x="30" y="100" width="180" height="40" rx="8"/></g>
+      <g fill="#fbefdb" stroke="#c9a36d"><rect x="484" y="12" width="174" height="40" rx="8"/><rect x="484" y="100" width="174" height="40" rx="8"/></g>
+      <g stroke="#27705c" stroke-width="2" fill="none"><path d="M120 59V93" marker-start="url(#flecha)" marker-end="url(#flecha)"/><path d="M235 76H378L475 32" marker-end="url(#flecha)"/><path d="M378 76L475 120" marker-end="url(#flecha)"/></g>
+      <g font-family="sans-serif" font-size="15" font-weight="bold" fill="#173c31" text-anchor="middle"><text x="120" y="38">PENDIENTE</text><text x="120" y="126">EN_PROGRESO</text><text x="571" y="38">COMPLETADA</text><text x="571" y="126">CANCELADA</text><text x="315" y="62" font-weight="normal">Desde cualquiera</text></g>
+    </svg>
+    <p>Desde <strong>cualquiera de los dos estados activos</strong> puedes completar o cancelar, incluso directamente desde PENDIENTE. COMPLETADA y CANCELADA son finales: no puedes reabrir ni reasignar la tarea. Tampoco puedes cambiar al mismo estado actual.</p>
+    <p><strong>Si no la encuentras:</strong> pulsa <strong>Actualizar</strong>, prueba <strong>Todo el equipo</strong>, revisa el mes y usa <strong>Siguiente</strong> si hay varias páginas. El calendario y el tablero consultan las mismas tareas.</p>
+  </section>
+  <section id="avisos">
+    <p class="kicker">05 · Historial de operaciones y notificaciones</p>
+    <h2>Comprueba qué pasó y quién recibió el aviso</h2>
+    <p>Después del cambio a EN_PROGRESO, sustituye el contenido de la consola por esta línea y ejecútala:</p>
+    <pre>SI TAREA "Regar las plantas" ESTA EN_PROGRESO ENTONCES NOTIFICAR A "Yareli" MENSAJE "Ya empezamos"</pre>
+    <p><strong>SI</strong> comprueba el estado en ese momento. Si coincide, registra el aviso; si no, la consola indica que se omitió la acción. No queda una alerta esperando a que la tarea cambie de estado.</p>
+    <figure><img src="capturas/historial.png" alt="Historial filtrado por Notificaciones con dos entradas: correo a demo@ejemplo.com y notificación para Yareli."><figcaption>En <strong>Historial</strong>, el filtro <strong>Notificaciones</strong> incluye tanto los avisos internos como los correos. <strong>Operaciones</strong> muestra acciones sobre tareas; <strong>Todo</strong> combina ambas vistas.</figcaption></figure>
+    <h3>Un aviso interno y un correo son cosas distintas</h3>
+    <dl>
+      <dt>NOTIFICAR → Historial de AutoTask</dt><dd>Usa el nombre de un integrante existente. Para revisar el aviso del ejemplo, busca «Ya empezamos» en la entrada de Yareli.</dd>
+      <dt>ENVIAR CORREO → bandeja de Mailpit</dt><dd>Usa una dirección de correo. En esta instalación, Mailpit captura los mensajes de prueba; no hace falta entrar a Gmail ni a otra cuenta real. Prueba esta línea por separado:</dd>
+    </dl>
+    <pre>ENVIAR CORREO A "demo@ejemplo.com" MENSAJE "Ya empezamos"</pre>
+    <figure><img src="capturas/mailpit.png" alt="Bandeja Inbox de Mailpit con el mensaje para demo@ejemplo.com y asunto Notificación de prueba · AutoTask."><figcaption>Abre <a href="http://localhost:48405/">http://localhost:48405/</a>, busca el destinatario en <strong>Inbox</strong> y abre la fila para leer el mensaje.</figcaption></figure>
+    <div class="note">En el historial, <strong>En cola</strong> no demuestra que alguien leyó el mensaje. Para un correo de prueba, comprueba que efectivamente aparece en Mailpit.</div>
+  </section>
+  <section id="comandos">
+    <p class="kicker">06 · Referencia de la consola</p>
+    <h2>Los ocho comandos que acepta AutoTask</h2>
+    <p>Escribe tal cual las palabras en mayúsculas. Sustituye los textos entre comillas por tus datos, conservando las comillas. Donde dice <i>estado</i>, escribe un valor como <code>EN_PROGRESO</code>, sin comillas; donde dice <i>acción</i>, escribe una instrucción simple completa.</p>
+    <table class="syntax">
+      <thead><tr><th>Quiero…</th><th>Qué escribir</th></tr></thead>
+      <tbody>
+        <tr><th>1. Crear</th><td><code>CREAR TAREA "título"</code><code>CREAR TAREA "título" FECHA "2026-11-30"</code><small>Elige una de las dos formas. Sin FECHA irá a «Sin fecha».</small></td></tr>
+        <tr><th>2. Asignar</th><td><code>ASIGNAR TAREA "título" A "usuario"</code><small>También permite cambiar el responsable mientras la tarea siga activa.</small></td></tr>
+        <tr><th>3. Cambiar estado</th><td><code>CAMBIAR ESTADO TAREA "título" A <i>estado</i></code><small>Ejemplo de valor: EN_PROGRESO, sin comillas y con guion bajo.</small></td></tr>
+        <tr><th>4. Consultar una</th><td><code>CONSULTAR TAREA "título"</code><small>Muestra los datos de esa tarea en RESULTADO.</small></td></tr>
+        <tr><th>5. Listar todas</th><td><code>LISTAR TAREAS</code><small>Sin argumentos. Fíjate en el plural: TAREAS.</small></td></tr>
+        <tr><th>6. Notificar</th><td><code>NOTIFICAR A "usuario" MENSAJE "texto"</code><small>Aviso interno para un integrante del equipo.</small></td></tr>
+        <tr><th>7. Enviar correo</th><td><code>ENVIAR CORREO A "demo@ejemplo.com" MENSAJE "texto"</code><small>Correo de prueba. Aquí va una dirección, no el nombre de un integrante.</small></td></tr>
+        <tr><th>8. Hacer algo solo si…</th><td><code>SI TAREA "título" ESTA <i>estado</i> ENTONCES <i>acción</i></code><small>Toda la condición y su única acción van en la misma línea. No se permite otro SI como acción.</small></td></tr>
+      </tbody>
+    </table>
+    <h3>Cinco reglas al escribir</h3>
+    <ol class="steps">
+      <li>Una instrucción por línea, sin numeración, comentarios ni punto y coma. Se admiten líneas en blanco.</li>
+      <li>Escribe las palabras del lenguaje en <strong>mayúsculas y sin acentos</strong>: <code>SI</code>, <code>ESTA</code>. Los textos sí pueden llevar acentos y espacios.</li>
+      <li>Usa comillas dobles rectas <code>"..."</code> para títulos, usuarios, mensajes, correos y fechas. No uses comillas tipográficas, comillas internas ni saltos dentro del texto.</li>
+      <li>La fecha debe existir y escribirse como <code>"AAAA-MM-DD"</code>. Los cuatro estados válidos son <code>PENDIENTE</code>, <code>EN_PROGRESO</code>, <code>COMPLETADA</code> y <code>CANCELADA</code>.</li>
+      <li>Usa el título y el nombre <strong>exactos</strong>, incluidos mayúsculas y acentos. Crea la tarea antes de referirte a ella. Consulta <strong>Asignación</strong> para ver los integrantes disponibles. Dos títulos iguales hacen ambigua la referencia.</li>
+    </ol>
+  </section>
+  <section id="ayuda">
+    <p class="kicker">07 · Diagnósticos y recuperación</p>
+    <h2>Si aparece un error, mira primero la línea</h2>
+    <p>La consola muestra el tipo de error, el código y, cuando están disponibles, la línea y la columna. Pulsa la ubicación para ir al problema. Corrige el texto y pulsa <strong>Validar</strong> antes de ejecutar.</p>
+    <div class="two">
+      <figure><img src="capturas/error.png" alt="Error sintáctico ARGUMENTO_FALTANTE: línea 1, columna 12. Falta el título después de CREAR TAREA."><figcaption><code>CREAR TAREA</code> solo está incompleto. Prueba <code>CREAR TAREA "Limpiar la mesa"</code>.</figcaption></figure>
+      <figure><img src="capturas/parcial.png" alt="Ejecución parcial: la tarea Revisar riego fue creada, pero el envío del correo es incierto."><figcaption>Ejemplo de fallo de correo después de guardar. La primera acción sí quedó realizada.</figcaption></figure>
+    </div>
+    <table>
+      <thead><tr><th>Qué lees</th><th>Qué significa y cómo actuar</th></tr></thead>
+      <tbody>
+        <tr><th>Error léxico</th><td>Hay un carácter inesperado o texto sin cerrar. En <code>CREAR TAREA "Regar</code> falta la comilla final.</td></tr>
+        <tr><th>Error sintáctico</th><td>Las palabras no forman un comando completo. Revisa el orden y los argumentos con la tabla de la página 6.</td></tr>
+        <tr><th>Error semántico</th><td>Se entiende el comando, pero no tiene sentido con los datos actuales. Revisa el nombre del usuario, el título, la fecha y el estado actual.</td></tr>
+        <tr><th>Error de ejecución</th><td>Algo falló al aplicar el programa. Si una transición falla antes de confirmar el bloque de tareas, se revierten sus cambios. Actualiza el tablero para comprobar el estado antes de corregir.</td></tr>
+      </tbody>
+    </table>
+    <div class="note warn"><strong>«Ejecución parcial»:</strong> las tareas ya se confirmaron. No reejecutes el programa completo. Revisa el tablero, el historial y Mailpit. <strong>Incierto</strong> significa que no se puede asegurar si se registró o envió; <strong>No procesado</strong> indica que esa acción no se intentó.</div>
+    <p><strong>¿La API no responde o todo está vacío?</strong> Desmarca las casillas <em>Simular que la API no responde</em> y <em>Simular que no hay datos</em> si están marcadas. Pulsa <strong>Actualizar</strong> o <strong>Reintentar</strong>. Si perdiste la conexión justo al ejecutar, mira el tablero y el historial antes de volver a enviar.</p>
+  </section>
+  <section id="practica">
+    <p class="kicker">08 · Turnos semanales / Práctica final</p>
+    <h2>Comprueba un reparto de varias semanas</h2>
+    <p>En <a href="http://localhost:44563/#calendario">Calendario del equipo</a>, prepara «Barrer el patio» desde el 7 de diciembre de 2026, con dos turnos y <strong>Rotar entre integrantes</strong>. Valida y ejecuta. Elige diciembre y <strong>Todo el equipo</strong> para ver las dos tareas.</p>
+    <figure><img src="capturas/serie.png" alt="Dos tareas de Barrer el patio guardadas para el lunes 7 y el lunes 14, cada una con su responsable." style="max-width:490px"><figcaption>La ficha de la izquierda indica el día; a la derecha están el título, el responsable y el estado. El reparto depende de los turnos que el equipo ya tenga en esas fechas.</figcaption></figure>
+    <h3>Práctica final: un programa completo</h3>
+    <p>Vuelve a la <a href="http://localhost:44563/#consola">Consola de AutoTask</a>. Este ejercicio usa un título distinto al del recorrido. Si ya existe, cámbialo en todas las líneas. Copia el bloque, pulsa <strong>Validar</strong> y, cuando quieras guardarlo, <strong>Ejecutar</strong>.</p>
+    <pre>CREAR TAREA "Revisar macetas" FECHA "2026-11-30"
+ASIGNAR TAREA "Revisar macetas" A "Yareli"
+CAMBIAR ESTADO TAREA "Revisar macetas" A EN_PROGRESO
+SI TAREA "Revisar macetas" ESTA EN_PROGRESO ENTONCES NOTIFICAR A "Yareli" MENSAJE "En curso"
+CONSULTAR TAREA "Revisar macetas"
+LISTAR TAREAS</pre>
+    <div class="note"><strong>¿Funcionó?</strong> Verás seis resultados en la consola, una tarjeta «Revisar macetas» en <strong>En progreso</strong>, un turno de Yareli el <strong>30 de noviembre</strong> y el aviso «En curso» en <strong>Historial → Notificaciones</strong>.</div>
+    <p><a href="#inicio">Volver al índice</a></p>
+  </section>
+</main></body>
+</html>

@@ -147,55 +147,47 @@ test('todas las vistas se adaptan al teléfono, tablet y escritorio', { timeout:
     const url = `http://127.0.0.1:${server.address().port}`;
     for (const [ancho, alto] of [[320,700], [375,812], [414,896], [640,800], [741,900], [768,1024], [812,375], [1024,768], [1440,900]]) {
       await rpc('Emulation.setDeviceMetricsOverride', { width: ancho, height: alto, deviceScaleFactor: 1, mobile: ancho < 900 });
-      for (const ruta of ['/', '/calendario-local.html']) {
-        await rpc('Page.navigate', { url: url + ruta });
-        await esperar(ruta === '/' ? `document.querySelectorAll('.board-card').length===40` : `document.querySelectorAll('.week-row').length>0`);
-        if (ruta === '/') {
-          await js(`document.querySelector('#agenda-mes').value='2026-11';document.querySelector('#agenda-mes').dispatchEvent(new Event('change'))`);
-        }
-        await js('document.fonts.ready');
-        for (const tema of ['light', 'dark']) {
-          await js(`document.documentElement.dataset.theme='${tema}'`);
-          await comprobarAncho(navegador, ancho, `${ruta} ${ancho}×${alto} ${tema}`);
-        }
-        if (ancho <= 640) {
-          assert.deepEqual(await js(`Array.from(document.querySelectorAll('button')).filter(e=>{
-            const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.height<43;
-          }).map(e=>e.id||e.className)`), [], `${ruta} ${ancho}: botones táctiles`);
-          assert.deepEqual(await js(`Array.from(document.querySelectorAll('input:not([type="checkbox"]),select,textarea')).filter(e=>{
-            return e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<16;
-          }).map(e=>e.id)`), [], `${ruta} ${ancho}: campos legibles sin zoom`);
-        }
-        if (ruta === '/') {
-          for (const selector of ['#agenda-paginacion-agenda', '#agenda-paginacion-sinFecha', '#history-pagination', '[data-estado="PENDIENTE"] .paginacion']) {
-            await js(`document.querySelector('${selector} button:last-child').click()`);
-            assert.match(await js(`document.querySelector('${selector} span').textContent`), /Página 2 de/);
-          }
-          await comprobarAncho(navegador, ancho, `paginación ${ancho}`);
-          await js(`document.querySelector('#agenda-titulo').value='Prueba de teléfono';document.querySelector('#agenda-fecha').value='2026-11-28';document.querySelector('#agenda-form').requestSubmit()`);
-          assert.match(await js(`document.querySelector('#console-input').value`), /CREAR TAREA "Prueba de teléfono"/);
-          await js(`document.querySelector('#console-validate').click()`);
-          await esperar(`document.querySelector('#console-status').dataset.estado==='exito'`);
-          assert.equal(servicios.obtenerEstado().tareas.length, 60, 'Validar no escribe');
-          await comprobarAncho(navegador, ancho, `resultado consola ${ancho}`);
-          await js(`document.querySelector('#console-input').value='CREAR TAREA';document.querySelector('#console-validate').click()`);
-          await esperar(`document.querySelectorAll('.console-diagnostic').length>0`);
-          await comprobarAncho(navegador, ancho, `error consola ${ancho}`);
-        } else {
-          if (ancho <= 640) {
-            assert.ok(await js(`document.querySelector('.configuration').getBoundingClientRect().top>document.querySelector('.calendar-section').getBoundingClientRect().top`), 'El calendario precede a la configuración');
-          }
-          await js(`document.querySelector('#balance-button').click()`);
-          await comprobarAncho(navegador, ancho, `reparto ${ancho}`);
-          await js(`document.querySelector('#balance-dialog [data-profile]').click()`);
-          assert.equal(await js(`document.querySelector('#person-dialog').open`), true);
-          await comprobarAncho(navegador, ancho, `perfil ${ancho}`);
-          await js(`document.querySelector('#close-person-dialog').click();document.querySelector('#tasks-button').click()`);
-          await comprobarAncho(navegador, ancho, `tareas ${ancho}`);
-          await js(`document.querySelector('#close-tasks-dialog').click()`);
-        }
-        console.log(`OK ${ruta} ${ancho}×${alto}: temas, controles, ${ruta === '/' ? 'paginación y consola' : 'reparto, perfil y formulario'}`);
+      const ruta = ancho === 320 ? '/calendario-local.html' : '/';
+      await rpc('Page.navigate', { url: url + ruta });
+      await esperar(`document.querySelectorAll('.board-card').length===40`);
+      if (ruta !== '/') assert.equal(await js('location.href'), `${url}/#calendario`);
+      await js(`document.querySelector('#agenda-mes').value='2026-11';document.querySelector('#agenda-mes').dispatchEvent(new Event('change'))`);
+      assert.equal(await js(`document.querySelector('#agenda-dias time').dateTime`), '2026-11-28');
+      await js('document.fonts.ready');
+      for (const tema of ['light', 'dark']) {
+        await js(`document.documentElement.dataset.theme='${tema}'`);
+        await comprobarAncho(navegador, ancho, `${ruta} ${ancho}×${alto} ${tema}`);
       }
+      if (ancho <= 640) {
+        assert.deepEqual(await js(`Array.from(document.querySelectorAll('button')).filter(e=>{
+          const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.height<43;
+        }).map(e=>e.id||e.className)`), [], `${ruta} ${ancho}: botones táctiles`);
+        assert.deepEqual(await js(`Array.from(document.querySelectorAll('input:not([type="checkbox"]),select,textarea')).filter(e=>{
+          return e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)<16;
+        }).map(e=>e.id)`), [], `${ruta} ${ancho}: campos legibles sin zoom`);
+      }
+      for (const selector of ['#agenda-paginacion-agenda', '#agenda-paginacion-sinFecha', '#history-pagination', '[data-estado="PENDIENTE"] .paginacion']) {
+        await js(`document.querySelector('${selector} button:last-child').click()`);
+        assert.match(await js(`document.querySelector('${selector} span').textContent`), /Página 2 de/);
+        assert.ok(await js(`document.activeElement.closest('${selector}') !== null`), `Foco en ${selector}`);
+      }
+      await comprobarAncho(navegador, ancho, `paginación ${ancho}`);
+      await js(`document.querySelector('#agenda-titulo').value='Prueba de teléfono';document.querySelector('#agenda-fecha').value='2026-11-28';document.querySelector('#agenda-form').requestSubmit()`);
+      assert.match(await js(`document.querySelector('#console-input').value`), /CREAR TAREA "Prueba de teléfono"/);
+      await js(`document.querySelector('#console-validate').click()`);
+      await esperar(`document.querySelector('#console-status').dataset.estado==='exito'`);
+      assert.equal(servicios.obtenerEstado().tareas.length, 60, 'Validar no escribe');
+      await comprobarAncho(navegador, ancho, `resultado consola ${ancho}`);
+      await js(`document.querySelector('#console-input').value='CREAR TAREA';document.querySelector('#console-validate').click()`);
+      await esperar(`document.querySelectorAll('.console-diagnostic').length>0`);
+      await comprobarAncho(navegador, ancho, `error consola ${ancho}`);
+      if (ancho === 320) {
+        await js(`document.querySelector('#board-fail').click()`);
+        await esperar(`document.querySelector('#board-status').dataset.estado==='error'`);
+        await js(`document.querySelector('.history-filter').click()`);
+        assert.equal(await js(`document.querySelectorAll('.history-item,.paginacion:not([hidden])').length`), 0);
+      }
+      console.log(`OK ${ruta} ${ancho}×${alto}: agenda, temas, controles, paginación y consola`);
     }
   } finally {
     if (navegador) await navegador.cerrar();

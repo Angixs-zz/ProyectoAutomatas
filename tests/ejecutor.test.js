@@ -21,6 +21,15 @@ const refTmp = (ref, titulo) => ({ tipo: 'temporal', ref, titulo });
 const usuarioYareli = { id: 'user_1', nombre: 'Yareli', correo: 'yareli@ejemplo.com' };
 const usuarioAngel = { id: 'user_3', nombre: 'Angel', correo: 'angel@ejemplo.com' };
 
+test('dos ejecuciones concurrentes en memoria conservan ambas tareas confirmadas', async () => {
+  const servicios = crearServiciosEnMemoria({ tareas: [] });
+  const titulos = ['Turno A', 'Turno B'];
+  const respuestas = await Promise.all(titulos.map(titulo =>
+    ejecutarIR(programa({ op: 'CREAR_TAREA', titulo }), servicios)));
+  assert.ok(respuestas.every(r => r.ok));
+  assert.deepEqual(servicios.obtenerEstado().tareas.map(t => t.titulo).sort(), titulos);
+});
+
 test('ejecuta crear, asignar, cambiar estado, consultar, listar, notificar y enviar correo', async () => {
   const servicios = crearServiciosEnMemoria();
   const ir = programa(

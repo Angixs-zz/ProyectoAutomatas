@@ -74,13 +74,15 @@ test('API sirve index.html y rechaza rutas fuera del proyecto o JSON inválido',
     });
     assert.equal(bad.status, 400);
 
-    const sinPrograma = await fetch(`${baseUrl}/api/validar`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: '{}',
-    });
-    assert.equal(sinPrograma.status, 400);
-    assert.deepEqual(await sinPrograma.json(), { error: 'Se esperaba el campo «programa» como texto.' });
+    for (const cuerpo of ['{}', 'null']) {
+      const sinPrograma = await fetch(`${baseUrl}/api/validar`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: cuerpo,
+      });
+      assert.equal(sinPrograma.status, 400);
+      assert.deepEqual(await sinPrograma.json(), { error: 'Se esperaba el campo «programa» como texto.' });
+    }
 
     const metodoInvalido = await fetch(`${baseUrl}/api/salud`, { method: 'DELETE' });
     assert.equal(metodoInvalido.status, 405);
@@ -215,5 +217,28 @@ test('API informa partial:true y conserva los resultados cuando falla un despach
     assert.ok(estado.tareas.some((t) => t.titulo === 'Parcial API'));
   } finally {
     await cerrar();
+  }
+});
+
+test('un fallo de historial no oculta el commit ni el estado del correo', async t => {
+  const servicios = crearServiciosEnMemoria();
+  const historialRepo = { async registrarHistorial() { throw new Error('Historial no disponible'); } };
+  const { baseUrl, cerrar } = await iniciarServidorPrueba({ servicios, historialRepo });
+  t.after(cerrar);
+  for (const fallaSMTP of [false, true]) {
+    if (fallaSMTP) servicios.correo.enviarCorreo = async () => { throw new Error('SMTP no disponible'); };
+    const titulo = `Historial parcial ${fallaSMTP}`;
+    const res = await fetch(`${baseUrl}/api/ejecutar`, {
+      method: 'POST',
+      body: JSON.stringify({ programa: `CREAR TAREA "${titulo}"\nENVIAR CORREO A "a@ejemplo.com" MENSAJE "Hola"` }),
+    });
+    assert.equal(res.status, 200);
+    const parcial = await res.json();
+    assert.equal(parcial.ok, false);
+    assert.equal(parcial.partial, true);
+    assert.equal(parcial.resultados[1].estado, fallaSMTP ? 'incierto' : 'en_cola');
+    assert.deepEqual(parcial.diagnosticos.map(d => d.codigo),
+      fallaSMTP ? ['ERROR_CORREO', 'ERROR_PERSISTENCIA'] : ['ERROR_PERSISTENCIA']);
+    assert.ok(servicios.obtenerEstado().tareas.some(tarea => tarea.titulo === titulo));
   }
 });

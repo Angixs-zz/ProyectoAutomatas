@@ -193,7 +193,7 @@ La separación es deliberada: validar permite revisar errores y la IR sin efecto
 | SMTP | `src/ejecutor/correo-smtp.js` | `tests/correo-smtp.test.js` |
 | Consola | `consola.js` | `tests/consola-ejemplos.test.js` |
 | Tablero | `tablero.js` | `tests/tablero-ejemplos.test.js` |
-| Calendario heredado | `app.js`, `schedule.js` | `tests/schedule.test.js` |
+| Calendario del equipo | `agenda.js`, `agenda-modelo.js` | `tests/agenda.test.js`, `e2e/responsive.e2e.mjs` |
 | E2E Docker | `e2e/autotask.e2e.mjs` | `npm run test:e2e` |
 
 El detalle de decisiones iniciales vs. implementación final está en [arquitectura-semana-1.md](../arquitectura-semana-1.md), sección 8. El contrato HTTP completo está en [contrato-api.md](contrato-api.md).

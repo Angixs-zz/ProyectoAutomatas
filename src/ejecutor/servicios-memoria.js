@@ -59,9 +59,9 @@ export function crearServiciosEnMemoria({
     };
   }
 
-  const repoDirecto = {
-    async ejecutarEnTransaccion(callback) {
-      const respaldo = datosTareas.map(clonarTarea);
+  let ultimaTransaccion = Promise.resolve();
+  function ejecutarEnTransaccion(callback) {
+    const transaccion = ultimaTransaccion.then(async () => {
       const respaldoSiguienteId = siguienteTareaId;
       const borrador = datosTareas.map(clonarTarea);
       try {
@@ -69,14 +69,19 @@ export function crearServiciosEnMemoria({
         datosTareas = borrador;
         return resultado;
       } catch (error) {
-        datosTareas = respaldo;
         siguienteTareaId = respaldoSiguienteId;
         throw error;
       }
-    },
-    crearTarea: (...args) => crearRepositorio(datosTareas).crearTarea(...args),
-    asignarTarea: (...args) => crearRepositorio(datosTareas).asignarTarea(...args),
-    cambiarEstado: (...args) => crearRepositorio(datosTareas).cambiarEstado(...args),
+    });
+    ultimaTransaccion = transaccion.then(() => {}, () => {});
+    return transaccion;
+  }
+
+  const repoDirecto = {
+    ejecutarEnTransaccion,
+    crearTarea: (args) => ejecutarEnTransaccion(tx => tx.crearTarea(args)),
+    asignarTarea: (args) => ejecutarEnTransaccion(tx => tx.asignarTarea(args)),
+    cambiarEstado: (args) => ejecutarEnTransaccion(tx => tx.cambiarEstado(args)),
     consultarTarea: (...args) => crearRepositorio(datosTareas).consultarTarea(...args),
     listarTareas: (...args) => crearRepositorio(datosTareas).listarTareas(...args),
     async listarUsuarios() {

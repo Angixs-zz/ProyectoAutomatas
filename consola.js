@@ -149,7 +149,7 @@ async function enviar(modo) {
       pintarDiagnosticos(respuesta.diagnosticos);
       if (respuesta.partial === true) {
         pintarResultados(respuesta.resultados);
-        mostrarEstado('error', 'Ejecución parcial: la transacción de tareas se confirmó, pero falló un despacho. Revisa los resultados; no reintentes el programa completo.');
+        mostrarEstado('error', 'Ejecución parcial: la transacción de tareas se confirmó. Revisa los resultados y diagnósticos; no reintentes el programa completo.');
       } else {
         mostrarEstado('error', `Se ${respuesta.diagnosticos.length === 1 ? 'encontró' : 'encontraron'} ${plural(respuesta.diagnosticos.length, 'error', 'errores')}. No se ejecutó ninguna instrucción.`);
       }
@@ -158,7 +158,10 @@ async function enviar(modo) {
       window.dispatchEvent(new CustomEvent('autotask:programa-ejecutado'));
     }
   } catch (error) {
-    mostrarEstado('error', `${simulado ? 'Simulación: ' : ''}No se pudo completar la solicitud. ${error.message} Intenta de nuevo.`);
+    const aviso = modo === 'ejecucion' && !simulado
+      ? 'Comprueba el tablero y el historial antes de volver a ejecutar.'
+      : 'Intenta de nuevo.';
+    mostrarEstado('error', `${simulado ? 'Simulación: ' : ''}No se pudo completar la solicitud. ${error.message} ${aviso}`);
   } finally {
     enCurso = false;
     botonEjecutar.disabled = false;

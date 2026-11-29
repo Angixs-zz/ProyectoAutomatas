@@ -87,7 +87,8 @@ function resolverTareaId(refTarea, temporalesTareas, inst) {
 
 async function obtenerTareaExistente(txTareas, refTarea, temporalesTareas, inst) {
   const tareaId = resolverTareaId(refTarea, temporalesTareas, inst);
-  const tarea = await txTareas.consultarTarea({ tareaId });
+  // El estado que decide una acción debe permanecer válido hasta el commit.
+  const tarea = await txTareas.consultarTarea({ tareaId, paraActualizar: inst.op !== 'CONSULTAR_TAREA' });
   if (!tarea) {
     throw new ErrorEjecucion(
       'TAREA_INEXISTENTE',

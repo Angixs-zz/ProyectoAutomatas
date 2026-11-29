@@ -152,7 +152,7 @@ export function crearAplicacion({
           return enviarJSON(res, 400, { error: 'El cuerpo debe ser JSON válido.' });
         }
 
-        const programa = cuerpo.programa ?? cuerpo.texto;
+        const programa = cuerpo?.programa ?? cuerpo?.texto;
         if (typeof programa !== 'string') {
           return enviarJSON(res, 400, { error: 'Se esperaba el campo «programa» como texto.' });
         }
@@ -161,12 +161,12 @@ export function crearAplicacion({
         const respuesta = await ejecutarPrograma(programa, { modo, servicios });
 
         if (modo === 'ejecucion') {
-          const lineas = programa.split(/\r?\n/);
+          const lineas = programa.split(/\r\n|[\r\n]/);
           const nuevasEntradas = [];
           for (const r of respuesta.resultados ?? []) {
             nuevasEntradas.push(convertirResultadoAHistorial(r, lineas, siguienteId));
           }
-          if (!respuesta.ok && !respuesta.partial && (respuesta.diagnosticos?.length ?? 0) > 0) {
+          if (!respuesta.ok && respuesta.diagnosticos.length > 0) {
             const diag = respuesta.diagnosticos[0];
             nuevasEntradas.push({
               id: `hist_${siguienteId()}`,
@@ -179,20 +179,23 @@ export function crearAplicacion({
             });
           }
           for (const entrada of nuevasEntradas) {
-            historial.unshift(entrada);
-            if (historialRepo && !['crear', 'asignar', 'cambiar_estado'].includes(entrada.operacion)) {
-              await historialRepo.registrarHistorial(entrada);
+            if (!historialRepo) {
+              historial.unshift(entrada);
+            } else if (!['crear', 'asignar', 'cambiar_estado'].includes(entrada.operacion)) {
+              try {
+                await historialRepo.registrarHistorial(entrada);
+              } catch {
+                // El historial auxiliar se escribe después de conocer el resultado del programa.
+                if (respuesta.ok) respuesta.partial = true;
+                respuesta.ok = false;
+                respuesta.diagnosticos.push({
+                  etapa: 'ejecucion', codigo: 'ERROR_PERSISTENCIA',
+                  mensaje: 'No se pudo completar el registro del historial.',
+                  linea: null, columna: null,
+                });
+                break;
+              }
             }
-          }
-          if (historialRepo && respuesta.partial && (respuesta.diagnosticos?.length ?? 0) > 0) {
-            const diag = respuesta.diagnosticos[0];
-            await historialRepo.registrarHistorial({
-              tipo: 'operacion',
-              operacion: 'error',
-              instruccion: diag.linea ? (lineas[diag.linea - 1] ?? '').trim() : '',
-              resultado: 'error',
-              detalle: diag.mensaje,
-            });
           }
         }
 
@@ -200,6 +203,10 @@ export function crearAplicacion({
       }
 
       if (req.method === 'GET' || req.method === 'HEAD') {
+        if (ruta === '/calendario-local.html') {
+          res.writeHead(302, { Location: '/#calendario' });
+          return res.end();
+        }
         const relativa = ruta === '/' ? 'index.html' : ruta.replace(/^\/+/, '');
         if (relativa.startsWith('.env') || relativa.startsWith('.git')) {
           res.writeHead(404);

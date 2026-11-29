@@ -15,20 +15,11 @@ ASIGNAR TAREA "Lavar el baño" A "Yareli"
 
 El calendario y el tablero usan la misma respuesta de `/api/tablero`, incluidos los integrantes sin tareas. El calendario permite elegir mes y responsable; las tareas sin fecha se muestran aparte. Un cambio de responsable o estado se refleja en ambas vistas al ejecutar o pulsar **Actualizar**. Una serie semanal genera tareas individuales fechadas; no es una regla que siga creando tareas en segundo plano.
 
-La interfaz se adapta a teléfono, tablet y escritorio: paneles y columnas se apilan en pantallas pequeñas, los controles táctiles tienen al menos 44 px de alto y los campos usan texto de 16 px para evitar el zoom automático al enfocarlos en móviles. El calendario original y sus diálogos también se adaptan; las tablas anchas del reparto tienen desplazamiento propio.
+La interfaz se adapta a teléfono, tablet y escritorio: paneles y columnas se apilan en pantallas pequeñas, los controles táctiles tienen al menos 44 px de alto y los campos usan texto de 16 px para evitar el zoom automático al enfocarlos en móviles.
 
-Para comprobarlo con Chrome/Chromium instalado, ejecuta `npm run test:responsive` (opcional: `CHROME_BIN=/ruta/al/navegador`). La prueba usa una API en memoria con tareas e historial de ejemplo; revisa nueve tamaños, ambos temas, paginación, consola, reparto, perfil y formularios, sin modificar PostgreSQL.
+Para comprobarlo con Chrome/Chromium instalado, ejecuta `npm run test:responsive` (opcional: `CHROME_BIN=/ruta/al/navegador`). La prueba usa una API en memoria con tareas e historial de ejemplo; revisa nueve tamaños, ambos temas, paginación, consola y agenda, sin modificar PostgreSQL.
 
-### Calendario original (opcional)
-
-`/calendario-local.html` conserva las rotaciones y ajustes locales de TareasHogar para quienes ya los usaban. No se importan automáticamente a la agenda del equipo.
-
-- Calendario de tareas con turnos de fin de semana, filtros por persona y consulta del reparto.
-- Rotaciones independientes por tarea. Si una persona ya tiene una tarea asignada ese fin de semana, su siguiente turno se aplaza y se conserva. Las tareas se procesan por prioridad.
-- Panel para elegir participantes y tareas activas. El formulario permite añadir tareas con una rotación válida.
-- Configuración y tareas añadidas guardadas en el navegador. La exportación `.ics` y los avisos compartibles se conservan como herramientas del calendario.
-
-`schedule.js` contiene las rotaciones, sus validaciones y el cálculo de turnos. `app.js` conecta esa lógica con la interfaz. `tests/schedule.test.js` verifica las reglas existentes, incluidos los aplazamientos, la equidad y la exportación.
+Los marcadores de `/calendario-local.html` ahora abren `/#calendario`. La agenda muestra los turnos del equipo; no importa ni borra la configuración local de la versión anterior.
 
 ## Ejecutar localmente
 

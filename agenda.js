@@ -12,6 +12,19 @@ el('agenda-fecha').value = fechaLocal;
 let datos = null;
 const TAMANO_PAGINA = 6;
 const paginas = { agenda: 1, sinFecha: 1 };
+const diaSemana = new Intl.DateTimeFormat('es-MX', { weekday: 'short', timeZone: 'UTC' });
+
+function fichaFecha(fecha) {
+  const ficha = document.createElement('time');
+  ficha.className = 'date-tile';
+  ficha.dateTime = fecha;
+  const dia = document.createElement('small');
+  dia.textContent = diaSemana.format(new Date(`${fecha}T00:00:00Z`)).toUpperCase();
+  const numero = document.createElement('strong');
+  numero.textContent = fecha.slice(-2);
+  ficha.append(dia, numero);
+  return ficha;
+}
 
 function mostrarLista(id, tareas, vacio, clave) {
   const pagina = paginar(tareas, paginas[clave], TAMANO_PAGINA);
@@ -21,8 +34,11 @@ function mostrarLista(id, tareas, vacio, clave) {
     const titulo = document.createElement('strong');
     titulo.textContent = t.titulo;
     const detalle = document.createElement('span');
-    detalle.textContent = [t.fecha, t.responsable ?? 'Sin asignar', t.estado.replace('_', ' ')].filter(Boolean).join(' · ');
-    item.append(titulo, detalle);
+    detalle.textContent = `${t.responsable ?? 'Sin asignar'} · ${t.estado.replace('_', ' ')}`;
+    if (t.fecha) item.append(fichaFecha(t.fecha));
+    const contenido = document.createElement('div');
+    contenido.append(titulo, detalle);
+    item.append(contenido);
     return item;
   });
   if (!lista.length) {
@@ -68,6 +84,8 @@ export function actualizarAgenda(snapshot, aviso = '') {
     el('agenda-status').textContent = aviso;
     el('agenda-dias').replaceChildren();
     el('agenda-sin-fecha').replaceChildren();
+    el('agenda-paginacion-agenda')?.remove();
+    el('agenda-paginacion-sinFecha')?.remove();
     return;
   }
   opciones(filtro, [new Option('Todo el equipo', ''), new Option('Sin asignar', 'sin-asignar')], datos.integrantes);

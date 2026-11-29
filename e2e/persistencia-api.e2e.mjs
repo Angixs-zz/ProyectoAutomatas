@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import pg from 'pg';
+import { setTimeout as esperar } from 'node:timers/promises';
 
 const APP_URL = process.env.AUTOTASK_URL ?? 'http://localhost:8080';
 const MAILPIT_URL = process.env.MAILPIT_URL ?? 'http://localhost:8025';
@@ -16,6 +17,40 @@ async function postJSON(ruta, programa) {
   });
   return { status: res.status, cuerpo: await res.json() };
 }
+
+test('una transición concurrente no puede reabrir una tarea finalizada', async () => {
+  const pool = new pg.Pool({ connectionString: DATABASE_URL });
+  const cliente = await pool.connect();
+  const titulo = `Concurrente-${Date.now()}`;
+  try {
+    const creada = await postJSON('/api/ejecutar', `CREAR TAREA "${titulo}"`);
+    assert.equal(creada.cuerpo.ok, true);
+    const id = creada.cuerpo.resultados[0].tareaId;
+    await cliente.query('BEGIN');
+    await cliente.query("UPDATE tareas SET estado = 'COMPLETADA' WHERE id = $1", [id]);
+    const pendiente = postJSON('/api/ejecutar', `CAMBIAR ESTADO TAREA "${titulo}" A EN_PROGRESO`);
+    // Confirmar solo cuando la segunda transacción haya llegado a la fila.
+    const limite = Date.now() + 5000;
+    while (true) {
+      const { rowCount } = await pool.query(
+        'SELECT 1 FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))', [cliente.processID],
+      );
+      if (rowCount > 0) break;
+      assert.ok(Date.now() < limite, 'La ejecución debe llegar al bloqueo');
+      await esperar(20);
+    }
+    await cliente.query('COMMIT');
+    const { cuerpo } = await pendiente;
+    assert.equal(cuerpo.ok, false);
+    assert.equal(cuerpo.diagnosticos[0].codigo, 'TRANSICION_INVALIDA');
+    const { rows } = await cliente.query('SELECT estado FROM tareas WHERE id = $1', [id]);
+    assert.equal(rows[0].estado, 'COMPLETADA');
+  } finally {
+    await cliente.query('ROLLBACK');
+    cliente.release();
+    await pool.end();
+  }
+});
 
 test('E2E PostgreSQL: POST /api/validar no persiste tarea, historial, notificación ni correo', async () => {
   const pool = new pg.Pool({ connectionString: DATABASE_URL });

@@ -10,6 +10,7 @@ Las evidencias 01–04 corresponden al commit `3b96a25` de `main`. La evidencia 
 | [04-pipeline-y-mailpit.json](04-pipeline-y-mailpit.json) | Respuestas reales de `/api/validar` (con optimización), errores `lexica`, `sintactica`, `semantica` y `ejecucion`, y resumen de mensajes recibidos en Mailpit. |
 | [05-be-6-smtp.md](05-be-6-smtp.md) | Verificación de Mailpit local, significado de estados parciales y límites del escenario SMTP fallido (#42). |
 | [06-integracion-2026-11-24.md](06-integracion-2026-11-24.md) | Comandos y resultados de integración en `9c683cf` tras #46–#52; límites explícitos. |
+| [07-ex-56-arranque-optimizaciones-2026-11-29.md](07-ex-56-arranque-optimizaciones-2026-11-29.md) | Arranque limpio en stack aislado (`autotask_aislado_56`), `npm test` (**128/128**), `npm run test:e2e` (**9/9**), dos optimizaciones diferenciadas, rollback/`partial: true`, persistencia tras reinicio y 9 capturas reales sobre `7cc6c4a` (#56). |
 
 ## Capturas de interfaz existentes y pendientes
 

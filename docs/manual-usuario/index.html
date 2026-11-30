@@ -73,7 +73,7 @@
     <p class="lead">¿A quién le toca regar las plantas? Aprende a programar un turno, asignarlo a una persona y comprobar que quedó guardado.</p>
     <p class="actions"><a href="AutoTask-manual.pdf" download>Descargar este manual en PDF</a></p>
     <figure><img src="capturas/inicio.png" alt="Cabecera de AutoTask con los enlaces Calendario, Consola, Tablero e Historial."><figcaption>Al abrir la página verás «¿A quién le toca?». Los cuatro enlaces de arriba llevan a secciones de la misma página. El botón ◐ cambia el tema.</figcaption></figure>
-    <p>En la instalación de esta guía, abre <a href="http://localhost:44563/">http://localhost:44563/</a> en el equipo que ejecuta AutoTask. Si te dieron otra dirección, usa esa. Para practicar sin guardar nada, puedes llegar hasta <strong>Validar</strong>.</p>
+    <p>Con los puertos estándar de Docker Compose, abre <a href="http://localhost:8080/">http://localhost:8080/</a> en el equipo que ejecuta AutoTask. Mailpit está en <a href="http://localhost:8025/">http://localhost:8025/</a>. Si un puerto está ocupado, cambia <code>APP_PORT</code> o <code>MAILPIT_UI_PORT</code> en <code>.env</code> (por ejemplo, <code>8090</code> y <code>8026</code>), reinicia Compose y sustituye el puerto en estas direcciones y enlaces; también puedes necesitar cambiar <code>POSTGRES_PORT</code> y <code>SMTP_PORT</code> si están ocupados. Consulta la <a href="../guia-final.md">guía de instalación</a>. Para practicar sin guardar nada, puedes llegar hasta <strong>Validar</strong>.</p>
     <h3>El recorrido en cuatro pasos</h3>
     <div class="flow" aria-label="Flujo de un turno">
       <b>1. Preparar<small>El formulario escribe el borrador.</small></b><i>→</i>
@@ -158,7 +158,7 @@ ASIGNAR TAREA "Regar las plantas" A "Yareli"</pre>
       <dt>ENVIAR CORREO → bandeja de Mailpit</dt><dd>Usa una dirección de correo. En esta instalación, Mailpit captura los mensajes de prueba; no hace falta entrar a Gmail ni a otra cuenta real. Prueba esta línea por separado:</dd>
     </dl>
     <pre>ENVIAR CORREO A "demo@ejemplo.com" MENSAJE "Ya empezamos"</pre>
-    <figure><img src="capturas/mailpit.png" alt="Bandeja Inbox de Mailpit con el mensaje para demo@ejemplo.com y asunto Notificación de prueba · AutoTask."><figcaption>Abre <a href="http://localhost:48405/">http://localhost:48405/</a>, busca el destinatario en <strong>Inbox</strong> y abre la fila para leer el mensaje.</figcaption></figure>
+    <figure><img src="capturas/mailpit.png" alt="Bandeja Inbox de Mailpit con el mensaje para demo@ejemplo.com y asunto Notificación de prueba · AutoTask."><figcaption>Abre <a href="http://localhost:8025/">http://localhost:8025/</a> (o el puerto <code>MAILPIT_UI_PORT</code> configurado), busca el destinatario en <strong>Inbox</strong> y abre la fila para leer el mensaje.</figcaption></figure>
     <div class="note">En el historial, <strong>En cola</strong> no demuestra que alguien leyó el mensaje. Para un correo de prueba, comprueba que efectivamente aparece en Mailpit.</div>
   </section>
   <section id="comandos">
@@ -210,10 +210,10 @@ ASIGNAR TAREA "Regar las plantas" A "Yareli"</pre>
   <section id="practica">
     <p class="kicker">08 · Turnos semanales / Práctica final</p>
     <h2>Comprueba un reparto de varias semanas</h2>
-    <p>En <a href="http://localhost:44563/#calendario">Calendario del equipo</a>, prepara «Barrer el patio» desde el 7 de diciembre de 2026, con dos turnos y <strong>Rotar entre integrantes</strong>. Valida y ejecuta. Elige diciembre y <strong>Todo el equipo</strong> para ver las dos tareas.</p>
+    <p>En <a href="http://localhost:8080/#calendario">Calendario del equipo</a>, prepara «Barrer el patio» desde el 7 de diciembre de 2026, con dos turnos y <strong>Rotar entre integrantes</strong>. Valida y ejecuta. Elige diciembre y <strong>Todo el equipo</strong> para ver las dos tareas.</p>
     <figure><img src="capturas/serie.png" alt="Dos tareas de Barrer el patio guardadas para el lunes 7 y el lunes 14, cada una con su responsable." style="max-width:490px"><figcaption>La ficha de la izquierda indica el día; a la derecha están el título, el responsable y el estado. El reparto depende de los turnos que el equipo ya tenga en esas fechas.</figcaption></figure>
     <h3>Práctica final: un programa completo</h3>
-    <p>Vuelve a la <a href="http://localhost:44563/#consola">Consola de AutoTask</a>. Este ejercicio usa un título distinto al del recorrido. Si ya existe, cámbialo en todas las líneas. Copia el bloque, pulsa <strong>Validar</strong> y, cuando quieras guardarlo, <strong>Ejecutar</strong>.</p>
+    <p>Vuelve a la <a href="http://localhost:8080/#consola">Consola de AutoTask</a>. Este ejercicio usa un título distinto al del recorrido. Si ya existe, cámbialo en todas las líneas. Copia el bloque, pulsa <strong>Validar</strong> y, cuando quieras guardarlo, <strong>Ejecutar</strong>.</p>
     <pre>CREAR TAREA "Revisar macetas" FECHA "2026-11-30"
 ASIGNAR TAREA "Revisar macetas" A "Yareli"
 CAMBIAR ESTADO TAREA "Revisar macetas" A EN_PROGRESO

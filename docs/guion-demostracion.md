@@ -132,7 +132,7 @@ Resultado esperado: `condicion: false`, `accion: null`, sin efectos.
 DATABASE_URL=postgresql://autotask:autotask_dev@localhost:5432/autotask npm run test:e2e
 ```
 
-Señalar el caso **“compara ejecución de IR sin optimizar y optimizada preservando efectos”** (E2E 4); compara ambas técnicas **en memoria**. Los demás casos pertinentes usan PostgreSQL y Mailpit reales.
+Señalar el caso **“compara ejecución de IR sin optimizar y optimizada preservando efectos”** (E2E 4); compara ambas técnicas **en memoria**. Mostrar también las [capturas de ambas IR y de la conservación de transiciones de Edwin](evidencias/07-ex-56-arranque-optimizaciones-2026-11-29.md) (PR #58). Los demás casos pertinentes usan PostgreSQL y Mailpit reales.
 
 3. Explicar por qué es seguro: las operaciones observables son barreras; no se eliminan correos ni notificaciones.
 4. Explicar la transacción: si falla una operación antes del `COMMIT`, se revierte todo y no se envían correos.
@@ -211,7 +211,7 @@ Guardar las imágenes con nombres claros, por ejemplo en `docs/evidencias/` o en
 | 7 | Error semántico | `TAREA_INEXISTENTE` o transición inválida | Consola |
 | 8 | Condicional verdadero | Acción ejecutada y notificación en historial | Consola + tablero |
 | 9 | Condicional falso | `condicion: false`, `accion: null` | Consola |
-| 10 | Optimizaciones | E2E 9/9, caso “IR sin optimizar vs. optimizada” (en memoria) | Terminal |
+| 10 | Optimizaciones | E2E 9/9, caso IR en memoria; [capturas EX-56 de Edwin](evidencias/07-ex-56-arranque-optimizaciones-2026-11-29.md) | Terminal |
 | 11 | Historial | Operaciones, notificaciones y correos con filtros | Tablero |
 | 12 | Correo | Mensaje visible en Mailpit | Mailpit |
 | 13 | Persistencia | Tarea conservada tras `stop`/`start` | Terminal + tablero |
@@ -220,9 +220,9 @@ Guardar las imágenes con nombres claros, por ejemplo en `docs/evidencias/` o en
 
 ### Evidencia ya disponible frente a evidencia que aún falta
 
-[Capturas reales anteriores de Melody en #45](https://github.com/Angixs-zz/ProyectoAutomatas/issues/45#issuecomment-7091763705) (`76de0b3`) se conservan como antecedente. Melody [reportó 15 capturas nuevas de `7cc6c4a` en #45](https://github.com/Angixs-zz/ProyectoAutomatas/issues/45#issuecomment-7267752424) y tres observaciones no bloqueantes. [Ángel reportó secciones 4–5, pruebas y capturas en #55](https://github.com/Angixs-zz/ProyectoAutomatas/issues/55), pero falta localizar los anexos desde el expediente. El usuario confirmó 21 imágenes y las secciones de ambos en Google Docs; no se pudo abrir aquí (HTTP 401), por lo que no se adjudican a esta auditoría. Enlazar evidencias existentes antes de pedir capturas nuevas.
+[Edwin entregó nueve capturas de terminal y su verificación propia de `7cc6c4a` en EX-56](evidencias/07-ex-56-arranque-optimizaciones-2026-11-29.md) ([PR #58](https://github.com/Angixs-zz/ProyectoAutomatas/pull/58), #56 cerrado): arranque limpio, 128/128, 9/9, IR original/optimizada en memoria, rollback, `partial` y reinicio PostgreSQL. Son distintas de la [auditoría independiente](evidencias/08-auditoria-2026-11-29.md), que además ejecutó responsive 1/1. [Capturas reales anteriores de Melody en #45](https://github.com/Angixs-zz/ProyectoAutomatas/issues/45#issuecomment-7091763705) (`76de0b3`) se conservan como antecedente. Melody [reportó 15 capturas nuevas de `7cc6c4a` en #45](https://github.com/Angixs-zz/ProyectoAutomatas/issues/45#issuecomment-7267752424) y tres observaciones no bloqueantes. [Ángel reportó secciones 4–5, pruebas y capturas en #55](https://github.com/Angixs-zz/ProyectoAutomatas/issues/55), pero falta localizar los anexos desde el expediente. El usuario confirmó 21 imágenes y las secciones de ambos en Google Docs; no se pudo abrir aquí (HTTP 401), por lo que no se adjudican a esta auditoría. Enlazar evidencias existentes antes de pedir capturas nuevas.
 
-**Falta verificar/documentar:** (1) localización exacta de los anexos de Ángel y acceso al Google Doc; (2) evidencia propia de Yareli (#54), Edwin (#56) y Diego (#57); (3) estado final del Kanban y responsables con acceso a Projects; (4) aprobación formal de PR si se exige y es posible; (5) la demostración **real** y sus capturas/fecha/commit. La auditoría 128/128 + 1/1 + 9/9 es [evidencia técnica](evidencias/07-auditoria-2026-11-29.md), no evidencia de presentación ni trabajo atribuible a otros. No pedir una captura de `CONSULTAR` «con nombre corregido»: en el código congelado muestra el ID.
+**Falta verificar/documentar:** (1) localización exacta de los anexos de Ángel y acceso al Google Doc; (2) evidencia propia de Yareli (#54) y Diego (#57); (3) estado final del Kanban y responsables con acceso a Projects; (4) aprobación formal de PR si se exige y es posible; (5) la demostración **real** y sus capturas/fecha/commit. La auditoría independiente 128/128 + 1/1 + 9/9 es [evidencia técnica](evidencias/08-auditoria-2026-11-29.md), no evidencia de presentación ni trabajo atribuible a Edwin u otros. No pedir una captura de `CONSULTAR` «con nombre corregido»: en el código congelado muestra el ID.
 
 ### Comandos listos para ensayo (puertos estándar; adaptar si ocupados)
 
@@ -251,7 +251,7 @@ Distribución basada en las contribuciones verificables del repositorio (commits
 | **Melody** (`Melody-Mendoza`) | Consola (#7/#25), tablero e historial (#8/#31), integración frontend (#16), correcciones UI (#50) y capturas #45 | Interfaz, tablero e historial | 1.5 min |
 | **Diego** (`diegooash`) | Esquema y repositorio PostgreSQL (#5/#32), API (#6), notificaciones/SMTP (#14), integración API-motor (#15), pruebas API (#48) y evidencia SMTP (#49) | Persistencia, API y correo | 1.5 min |
 | **Ángel** (`Angel-2329`) | Tabla de símbolos (#9/#26), validación semántica (#10/#27), IR (#11/#29) | Semántica, condicional e IR | 2.5 min |
-| **Edwin** (`noeEdwin`) | Ejecutor (#12/#28), Docker (#17/#24), E2E (#18/#36), contrato IR (#13) y pruebas de optimizador/reinicio (#46/#47). La integración inicial del optimizador quedó en el PR #34 de Miguel. | Ejecutor, pruebas de optimización, Docker y `partial` | 2 min |
+| **Edwin** (`noeEdwin`) | Ejecutor (#12/#28), Docker (#17/#24), E2E (#18/#36), contrato IR (#13), pruebas de optimizador/reinicio (#46/#47) y nueve capturas EX-56 ([PR #58](https://github.com/Angixs-zz/ProyectoAutomatas/pull/58); #56 cerrado). La integración inicial del optimizador quedó en el PR #34 de Miguel. | Ejecutor, pruebas de optimización, Docker y `partial` | 2 min |
 
 > **Nota de honestidad:** el issue #13 (optimizaciones) estaba asignado a Edwin, pero el commit de integración del optimizador en `main` es de Miguel (`6b2fb3b`, PR #34). En la demo, Edwin presenta el contrato y la justificación; Miguel explica la integración. No se debe afirmar que una sola persona escribió todo el optimizador.
 

@@ -9,7 +9,8 @@
 | [Guía final](guia-final.md) | Descripción, instalación, arquitectura, base de datos, pruebas, límites y solución de problemas. |
 | [Matriz de requisitos](matriz-requisitos.md) | Contraste del PDF con el código: cumplido, adaptado, parcial o no aplica, con evidencias. |
 | [Guion de demostración](guion-demostracion.md) | Secuencia de demo, capturas necesarias, presentadores y plan de contingencia. |
-| [Auditoría del 29/11/2026](evidencias/07-auditoria-2026-11-29.md) | Pruebas actuales, stack aislado, resultados y límites sobre `7cc6c4a`. |
+| [Evidencia EX-56 de Edwin](evidencias/07-ex-56-arranque-optimizaciones-2026-11-29.md) | Nueve capturas, arranque aislado, pruebas y ejecutor sobre `7cc6c4a` (PR #58). |
+| [Auditoría independiente del 29/11/2026](evidencias/08-auditoria-2026-11-29.md) | Pruebas actuales en otro stack aislado, resultados y límites sobre `7cc6c4a`. |
 | [Manual de usuario](manual-usuario/index.html) · [PDF](manual-usuario/AutoTask-manual.pdf) | Uso ilustrado de consola, calendario, tablero y Mailpit; ambos usan los puertos estándar. |
 | [Contrato de API](contrato-api.md) | Endpoints, códigos HTTP, diagnósticos, `partial: true` y ejemplos `curl`. |
 
@@ -45,5 +46,5 @@
 
 - Los documentos conservan el texto original de cada responsable cuando existe; las correcciones y contrastes finales se agregan en secciones separadas.
 - Los estados de requisitos usan: **Cumplido**, **Cumplido (adaptado)**, **Parcial**, **Pendiente** y **No aplica**.
-- Las evidencias 01–04 son históricas (120/120 y 5/5); la verificación de `9c683cf` (123/123 y 8/8) está en 06. La auditoría actual de `7cc6c4a` (128/128, responsive 1/1 y E2E 9/9) está en [07](evidencias/07-auditoria-2026-11-29.md). No intercambiar resultados entre commits.
+- Las evidencias 01–04 son históricas (120/120 y 5/5); la verificación de `9c683cf` (123/123 y 8/8) está en 06. Edwin verificó `7cc6c4a` con 128/128 y E2E 9/9 en [07](evidencias/07-ex-56-arranque-optimizaciones-2026-11-29.md); una auditoría **independiente** del mismo código (128/128, responsive 1/1 y E2E 9/9) está en [08](evidencias/08-auditoria-2026-11-29.md). No intercambiar resultados ni atribuciones.
 - No se documentan como terminados los puntos que dependen de capturas, permisos de GitHub Projects o revisión humana.

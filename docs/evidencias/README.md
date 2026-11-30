@@ -1,6 +1,6 @@
 # Evidencias de entrega · AutoTask
 
-Las evidencias 01–04 corresponden al commit `3b96a25` de `main`. La evidencia 05 registra la verificación complementaria BE-6 ejecutada con Mailpit local y la rama `test/be-6-smtp-evidencia`.
+Las evidencias 01–04 corresponden al commit `3b96a25` de `main`; 05 y 06 son verificaciones anteriores. No se reemplazan por la auditoría de `7cc6c4a`.
 
 | Archivo | Contenido real capturado |
 | --- | --- |
@@ -10,7 +10,8 @@ Las evidencias 01–04 corresponden al commit `3b96a25` de `main`. La evidencia 
 | [04-pipeline-y-mailpit.json](04-pipeline-y-mailpit.json) | Respuestas reales de `/api/validar` (con optimización), errores `lexica`, `sintactica`, `semantica` y `ejecucion`, y resumen de mensajes recibidos en Mailpit. |
 | [05-be-6-smtp.md](05-be-6-smtp.md) | Verificación de Mailpit local, significado de estados parciales y límites del escenario SMTP fallido (#42). |
 | [06-integracion-2026-11-24.md](06-integracion-2026-11-24.md) | Comandos y resultados de integración en `9c683cf` tras #46–#52; límites explícitos. |
+| [07-auditoria-2026-11-29.md](07-auditoria-2026-11-29.md) | Verificación actual de `7cc6c4a`: 128/128, responsive 1/1, E2E 9/9, arranque aislado, hallazgos y límites. |
 
 ## Capturas de interfaz existentes y pendientes
 
-Melody adjuntó capturas **reales** de validar sin escritura, ejecución, tablero, historial, condicional/correo visible en Mailpit, error semántico, vistas simuladas, móvil y modo claro en [su comentario al issue #45](https://github.com/Angixs-zz/ProyectoAutomatas/issues/45#issuecomment-7091763705). Corresponden a `76de0b3`, anterior a los PR #50 y #51; no prueban visualmente las correcciones posteriores. Ver las evidencias restantes en [el guion](../guion-demostracion.md) §3. No hay captura final de GitHub Projects ni demostración presencial.
+Melody adjuntó capturas **reales anteriores** en [#45, `76de0b3`](https://github.com/Angixs-zz/ProyectoAutomatas/issues/45#issuecomment-7091763705) y [reportó 15 capturas nuevas sobre `7cc6c4a`](https://github.com/Angixs-zz/ProyectoAutomatas/issues/45#issuecomment-7267752424) el 29/11 (consola, tablero, historial, errores, filtros, calendario y Mailpit). Ángel [reportó secciones 4–5, 128/128 y capturas 4.0–5.3 en #55](https://github.com/Angixs-zz/ProyectoAutomatas/issues/55); sus anexos no están enlazados en el texto del comentario consultado. El usuario confirmó que el Google Doc contiene sus secciones y 21 imágenes incorporadas; no se verificó directamente su contenido (exportación HTTP 401), ni se atribuyen esas imágenes a esta auditoría. Ver los pendientes en [el guion](../guion-demostracion.md) §3. No se verificó el Kanban ni se realizó la demo presencial.

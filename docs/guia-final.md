@@ -426,14 +426,15 @@ DATABASE_URL=postgresql://autotask:autotask_dev@localhost:55433/autotask \
 npm run test:e2e
 ```
 
-### Resultados de la entrega
+### Resultados de la auditoría del 29/11/2026 (`7cc6c4a`)
 
 | Suite | Resultado | Qué cubre |
 | --- | --- | --- |
-| `npm test` | **123/123** | Pipeline, API, persistencia, SMTP, interfaz, calendario y regresión DATE |
-| `npm run test:e2e` | **8/8** | Web, PostgreSQL, Mailpit, flujo, errores, rollback, optimizaciones, no escritura, `partial` y reinicio |
+| `npm test` | **128/128** | Pipeline, API, persistencia, SMTP, interfaz y calendario |
+| `npm run test:responsive` | **1/1** | Nueve tamaños de pantalla (teléfono, tablet y escritorio) |
+| `npm run test:e2e` | **9/9** | Web, PostgreSQL, Mailpit, flujo, errores, rollback, optimizaciones, no escritura, concurrencia, `partial` y reinicio |
 
-La suite E2E crea datos con marca de tiempo y no borra los datos demo. Reinicia los contenedores sin borrar volúmenes y comprueba tarea e historial; los archivos E2E se ejecutan en serie. En la verificación integrada se usó `POSTGRES_PORT=55432 DATABASE_URL=postgresql://autotask:autotask_dev@localhost:55432/autotask npm run test:e2e`. La fecha `DATE` se comprueba contra PostgreSQL real antes y después del reinicio (PR #51).
+La suite E2E crea datos con marca de tiempo y no borra los datos demo. Reinicia los contenedores sin borrar volúmenes y comprueba tarea e historial; los archivos E2E se ejecutan en serie. El [registro de auditoría](evidencias/07-auditoria-2026-11-29.md) contiene el entorno aislado, puertos, comandos y resultados observados. La comparación de IR sin optimizar y optimizada de E2E 4 utiliza repositorios **en memoria**; no es una comparación de dos bases PostgreSQL. La fecha `DATE` se comprueba contra PostgreSQL real antes y después del reinicio. La [verificación de `9c683cf`](evidencias/06-integracion-2026-11-24.md) (123/123 y 8/8) se conserva como antecedente, no como resultado actual.
 
 ### Limitaciones declaradas
 
@@ -443,6 +444,11 @@ La suite E2E crea datos con marca de tiempo y no borra los datos demo. Reinicia 
 4. **Un solo servicio `app`** sirve frontend y API; no hay un servicio separado de frontend.
 5. **La entrega de correo no se confirma**: `en_cola` solo indica aceptación; Mailpit muestra el mensaje.
 6. **El tablero Kanban y las revisiones formales** requieren evidencia manual; ver [matriz-requisitos.md](matriz-requisitos.md) §7.
+7. **`CONSULTAR` muestra `id user_1`** en la consola en vez de «Yareli» si el resultado solo trae `responsableId`; `/api/tablero` sí devuelve el nombre. La asignación no se pierde. No afirmar que el resultado de la consola muestra el nombre.
+8. **Historial PostgreSQL de operaciones:** `crear`, `asignar` y `cambiar_estado` conservan el evento, su detalle y valores, pero tienen `instruccion` vacía; el detalle de asignación no identifica por nombre al usuario. Las consultas sí incluyen la instrucción fuente. No confundir con pérdida del historial.
+9. **Error de conexión:** al perder la red, el aviso de la consola puede incluir «Failed to fetch» en inglés. Si ocurre durante **Ejecutar**, comprobar el tablero/historial antes de reintentar para no duplicar efectos.
+
+Estas tres observaciones de Melody (#45) se documentan como limitaciones conocidas **no bloqueantes** del código congelado `7cc6c4a`; no se han corregido. La aceptación docente de los equivalentes de LEDs/dispositivos por tareas y usuarios sigue pendiente; el PDF no exige despliegue público.
 
 ### Solución de problemas
 
